@@ -188,11 +188,99 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
 
 
 (function () {
-  var SUBMIT_URL = 'REPLACE_ME';
+  var SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbzycxUeVj_G7jjPLPcQ77af_bNwNuikliL5OMisc2BVdPXvCVWiwJepCZJnJaKXuNFV/exec';
   var $ = function (id) { return document.getElementById(id); };
   var FIELDS = ['phone','lastName','firstName','acct','rout','w9name','w9biz','llcclass','otherclass','addr','city','state','zip','tin','signdate'];
   var TC_LABEL = { individual: 'Individual / sole proprietor', ccorp: 'C corporation', scorp: 'S corporation', partnership: 'Partnership', trust: 'Trust / estate', llc: 'LLC', other: 'Other' };
-  var pdfBytes = null, pdfUrl = null, w9Touched = false, last = null;
+  var pdfBytes = null, pdfUrl = null, w9Touched = false, last = null, lastSig = null;
+
+  // ---- i18n (UI only; submitted values and Sheet headers stay English)
+  var LANG = 'en';
+  var ES = {
+    'Phone number is required.': 'El número de teléfono es obligatorio.',
+    'Phone number can only contain digits, spaces, dashes and parentheses.': 'El número de teléfono solo puede tener dígitos, espacios, guiones y paréntesis.',
+    'Phone number must be exactly 10 digits (example: 910 555 0123).': 'El número de teléfono debe tener exactamente 10 dígitos (ejemplo: 910 555 0123).',
+    'Phone number cannot start with 0 or 1. Please check the area code.': 'El número de teléfono no puede empezar con 0 ni con 1. Revisa el código de área.',
+    'Last Name is required.': 'El apellido es obligatorio.',
+    'First Name is required.': 'El nombre es obligatorio.',
+    'Last Name is too long (max 50 characters).': 'El apellido es demasiado largo (máximo 50 caracteres).',
+    'First Name is too long (max 50 characters).': 'El nombre es demasiado largo (máximo 50 caracteres).',
+    'Last Name can only contain letters, spaces, hyphens (-) and apostrophes (\u2019).': 'El apellido solo puede tener letras, espacios, guiones (-) y apóstrofos (\u2019).',
+    'First Name can only contain letters, spaces, hyphens (-) and apostrophes (\u2019).': 'El nombre solo puede tener letras, espacios, guiones (-) y apóstrofos (\u2019).',
+    'Please choose Checking or Savings.': 'Elige cuenta corriente o de ahorros.',
+    'Account number is required.': 'El número de cuenta es obligatorio.',
+    'Account number can only contain digits (no letters or symbols).': 'El número de cuenta solo puede tener dígitos (sin letras ni símbolos).',
+    'Account number must be 4 to 17 digits. Use your bank account number, not your card number.': 'El número de cuenta debe tener de 4 a 17 dígitos. Usa tu número de cuenta bancaria, no el de tu tarjeta.',
+    'This account number does not look valid. Please check it.': 'Este número de cuenta no parece válido. Revísalo.',
+    'Routing number is required.': 'El número de ruta (routing) es obligatorio.',
+    'Routing number can only contain digits (no letters or symbols).': 'El número de ruta solo puede tener dígitos (sin letras ni símbolos).',
+    'This routing number is not valid (failed the bank check-digit test). Please check it against your check or bank app.': 'Este número de ruta no es válido (no pasó la verificación bancaria). Compáralo con un cheque o con la app de tu banco.',
+    'Name (W-9 line 1) is required.': 'El nombre (línea 1 del W-9) es obligatorio.',
+    'Name is too long (max 100 characters).': 'El nombre es demasiado largo (máximo 100 caracteres).',
+    'Name can only contain letters, spaces, hyphens, apostrophes, periods and commas.': 'El nombre solo puede tener letras, espacios, guiones, apóstrofos, puntos y comas.',
+    'Business name is too long (max 100 characters).': 'El nombre del negocio es demasiado largo (máximo 100 caracteres).',
+    'Business name has characters that are not allowed.': 'El nombre del negocio tiene caracteres no permitidos.',
+    'Please choose your federal tax classification.': 'Elige tu clasificación tributaria federal.',
+    'Please choose the LLC tax classification (C, S or P).': 'Elige la clasificación tributaria de la LLC (C, S o P).',
+    'Please describe your tax classification.': 'Describe tu clasificación tributaria.',
+    'Use up to 40 letters/numbers.': 'Usa hasta 40 letras o números.',
+    'Address is required.': 'La dirección es obligatoria.',
+    'Address must be 5 to 80 characters.': 'La dirección debe tener de 5 a 80 caracteres.',
+    'Enter a street address with a number (letters, numbers, spaces and . , # - / only).': 'Escribe una dirección con número (solo letras, números, espacios y . , # - /).',
+    'City is required.': 'La ciudad es obligatoria.',
+    'City can only contain letters, spaces, hyphens, periods and apostrophes.': 'La ciudad solo puede tener letras, espacios, guiones, puntos y apóstrofos.',
+    'State is required.': 'El estado es obligatorio.',
+    'Please choose a valid state.': 'Elige un estado válido.',
+    'ZIP code is required.': 'El código postal es obligatorio.',
+    'ZIP code must be 5 digits (or ZIP+4, like 28301-1234).': 'El código postal debe tener 5 dígitos (o ZIP+4, como 28301-1234).',
+    'Please choose SSN / ITIN or EIN.': 'Elige SSN / ITIN o EIN.',
+    'This number is required.': 'Este número es obligatorio.',
+    'Use digits only (dashes and spaces are OK).': 'Usa solo dígitos (puedes usar guiones y espacios).',
+    'Enter exactly 9 digits (numbers only).': 'Ingresa exactamente 9 dígitos (solo números).',
+    'This number does not look valid. Please check it.': 'Este número no parece válido. Revísalo.',
+    'An EIN cannot start with 00. Please check it.': 'Un EIN no puede empezar con 00. Revísalo.',
+    'This ITIN does not look valid (digits 4-5 are out of range). Please check it.': 'Este ITIN no parece válido (los dígitos 4 y 5 están fuera de rango). Revísalo.',
+    'An SSN cannot start with 000 or 666. Please check it.': 'Un SSN no puede empezar con 000 ni con 666. Revísalo.',
+    'Digits 4-5 of an SSN cannot be 00. Please check it.': 'Los dígitos 4 y 5 de un SSN no pueden ser 00. Revísalo.',
+    'The last 4 digits of an SSN cannot be 0000. Please check it.': 'Los últimos 4 dígitos de un SSN no pueden ser 0000. Revísalo.',
+    'You must check the IRS certification box to continue.': 'Debes marcar la casilla de certificación del IRS para continuar.',
+    'Please sign in the box above.': 'Firma en el recuadro de arriba.',
+    'Please enter the date.': 'Ingresa la fecha.',
+    'The date must be today\u2019s date.': 'La fecha debe ser la de hoy.',
+    'Please confirm that your information is true and accurate.': 'Confirma que tu información es verdadera y precisa.',
+    'Please fix the items marked in red.': 'Corrige los datos marcados en rojo.',
+    'Please fix the items marked in red, then Review again.': 'Corrige los datos marcados en rojo y vuelve a tocar Revisar.',
+    'Submission failed. Please try again.': 'No se pudo enviar. Inténtalo de nuevo.',
+    'Could not reach the server. Check your connection and tap Confirm & Submit again. (Do not submit twice if you already saw the success page.)': 'No se pudo conectar con el servidor. Revisa tu conexión y toca Confirmar y enviar de nuevo. (No lo envíes dos veces si ya viste la página de confirmación).',
+    'W-9 PDF is missing. Please go back and tap Review again.': 'Falta el PDF del W-9. Regresa y toca Revisar otra vez.',
+    'W-9 PDF is invalid. Please tap Review again.': 'El PDF del W-9 no es válido. Toca Revisar otra vez.',
+    'Request too large.': 'La solicitud es demasiado grande.',
+    'Server error. Please try again in a minute.': 'Error del servidor. Inténtalo de nuevo en un minuto.',
+    'Could not prepare your W-9. Please try again or use a different browser.': 'No se pudo preparar tu W-9. Inténtalo de nuevo o usa otro navegador.'
+  };
+  function tr(en) {
+    if (LANG !== 'es' || !en) return en;
+    if (ES[en]) return ES[en];
+    var m = /^Routing number must be exactly 9 digits \(you entered (\d+)\)\.$/.exec(en);
+    if (m) return 'El número de ruta debe tener exactamente 9 dígitos (ingresaste ' + m[1] + ').';
+    m = /^(Could not prepare your W-9\. Please try again or use a different browser\.)(.*)$/.exec(en);
+    if (m) return ES[m[1]] + m[2];
+    return en;
+  }
+  function bi(en, es) { return '<span data-l="en">' + en + '</span><span data-l="es" lang="es">' + es + '</span>'; }
+  var TC_ES = { individual: 'Individuo / propietario único', ccorp: 'Corporación C', scorp: 'Corporación S', partnership: 'Sociedad (Partnership)', trust: 'Fideicomiso / sucesión', llc: 'LLC', other: 'Otro' };
+  var ACCT_ES = { 'Checking account': 'Cuenta corriente', 'Savings Account': 'Cuenta de ahorros' };
+  function setLang(l, save) {
+    LANG = l === 'es' ? 'es' : 'en';
+    document.body.classList.toggle('es', LANG === 'es');
+    document.documentElement.lang = LANG;
+    document.title = LANG === 'es' ? 'Información de pago y W-9 del conductor - almacén FAY' : 'Driver Payment Info & W-9 - FAY warehouse';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-setlang]'), function (b) { var on = b.getAttribute('data-setlang') === LANG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var opt = document.querySelector('#state option[value=""]'); if (opt) opt.textContent = LANG === 'es' ? 'Selecciona\u2026' : 'Select\u2026';
+    Array.prototype.forEach.call(document.querySelectorAll('.msg[data-en]'), function (m) { m.textContent = tr(m.getAttribute('data-en')); });
+    if (save) { try { localStorage.setItem('delPayLang', LANG); } catch (e) {} }
+    if (typeof renderReview === 'function' && last && !$('reviewview').hidden) renderReview();
+  }
 
   // ---- state list
   var st = $('state'); st.innerHTML = '<option value="">Select\u2026</option>' + DELV.STATES.map(function (s) { return '<option>' + s + '</option>'; }).join('');
@@ -236,8 +324,9 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
   }
 
   // ---- messages
-  function showMsg(id, t) { var m = $('m_' + id); if (m) m.textContent = t; var el = $(id); if (el && el.classList) el.classList.add('err'); }
-  function clearMsg(id) { var m = $('m_' + id); if (m) m.textContent = ''; var el = $(id); if (el && el.classList) el.classList.remove('err'); $('m_form').textContent = ''; }
+  function showMsg(id, t) { var m = $('m_' + id); if (m) { m.setAttribute('data-en', t); m.textContent = tr(t); } var el = $(id); if (el && el.classList) el.classList.add('err'); }
+  function setMsg(id, t) { var m = $(id); if (!m) return; if (t) { m.setAttribute('data-en', t); m.textContent = tr(t); } else { m.removeAttribute('data-en'); m.textContent = ''; } }
+  function clearMsg(id) { var m = $('m_' + id); if (m) { m.textContent = ''; m.removeAttribute('data-en'); } var el = $(id); if (el && el.classList) el.classList.remove('err'); setMsg('m_form', ''); }
   function collect() {
     var o = {}; FIELDS.forEach(function (id) { o[id] = $(id).value; });
     o.acctType = radio('acctType'); o.taxclass = radio('taxclass'); o.tintype = radio('tintype');
@@ -254,11 +343,33 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function row(k, v, mono) { return '<tr><td>' + k + '</td><td' + (mono ? ' class="mono"' : '') + '>' + esc(v || '\u2014') + '</td></tr>'; }
   function fmtTin(t, type) { return type === 'EIN' ? t.slice(0, 2) + '-' + t.slice(2) : t.slice(0, 3) + '-' + t.slice(3, 5) + '-' + t.slice(5); }
+
+  function renderReview() {
+    if (!last) return;
+    var c = last.clean, es = LANG === 'es';
+    var L = function (en, sp) { return es ? sp : en; };
+    var acctTypeShown = es ? (ACCT_ES[c.acctType] || c.acctType) : c.acctType;
+    var tc = (es ? TC_ES[c.taxclass] : TC_LABEL[c.taxclass]) + (c.llcclass ? ' (' + c.llcclass + ')' : '') + (c.otherclass ? ': ' + c.otherclass : '');
+    var h = '<h3>' + L('Payment information', 'Información de pago') + '</h3><table>' +
+      row(L('Phone Number', 'Número de teléfono'), c.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')) +
+      row(L('Last Name', 'Apellido'), c.lastName) + row(L('First Name', 'Nombre'), c.firstName) +
+      row(L('Account Type', 'Tipo de cuenta'), acctTypeShown) +
+      row(L('Account Number', 'Número de cuenta'), c.acct, true) + row(L('Routing Number', 'Número de ruta (routing)'), c.rout, true) + '</table>';
+    h += '<h3>W-9</h3><table>' + row(L('Line 1 \u2013 Name', 'Línea 1 \u2013 Nombre'), c.w9name) +
+      row(L('Line 2 \u2013 Business name', 'Línea 2 \u2013 Nombre del negocio'), c.w9biz) +
+      row(L('Tax classification', 'Clasificación tributaria'), tc) +
+      row(L('Address', 'Dirección'), c.addr) + row(L('City, State ZIP', 'Ciudad, estado y código postal'), c.city + ', ' + c.state + ' ' + c.zip) +
+      row(c.tintype === 'EIN' ? 'EIN' : 'SSN / ITIN', fmtTin(c.tin, c.tintype), true) +
+      row(L('IRS certification', 'Certificación del IRS'), L('Checked (under penalties of perjury)', 'Marcada (bajo pena de perjurio)')) +
+      row(L('Date', 'Fecha'), c.signdate) +
+      '<tr><td>' + L('Signature', 'Firma') + '</td><td><img class="sg" alt="' + L('Your signature', 'Tu firma') + '" src="' + lastSig + '"></td></tr></table>';
+    $('reviewbody').innerHTML = h;
+  }
   $('reviewBtn').addEventListener('click', async function () {
     clearAllErrors();
     var data = collect(), res = DELV.validate(data, today());
-    if (!res.ok) { showErrors(res.errors); $('m_form').textContent = 'Please fix the items marked in red.'; return; }
-    var btn = this; btn.disabled = true; btn.textContent = 'Preparing\u2026';
+    if (!res.ok) { showErrors(res.errors); setMsg('m_form', 'Please fix the items marked in red.'); return; }
+    var btn = this; btn.disabled = true; btn.innerHTML = bi('Preparing\u2026', 'Preparando\u2026');
     try {
       var c = res.clean, sig = sigBlob();
       var buf = await (await fetch('fw9.pdf', { cache: 'force-cache' })).arrayBuffer();
@@ -266,21 +377,19 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
       pdfUrl = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
       last = { data: data, clean: c };
-      var h = '<h3>Payment information</h3><table>' + row('Phone Number', c.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')) + row('Last Name', c.lastName) + row('First Name', c.firstName) + row('Account Type', c.acctType) + row('Account Number', c.acct, true) + row('Routing Number', c.rout, true) + '</table>';
-      h += '<h3>W-9</h3><table>' + row('Line 1 \u2013 Name', c.w9name) + row('Line 2 \u2013 Business name', c.w9biz) + row('Tax classification', TC_LABEL[c.taxclass] + (c.llcclass ? ' (' + c.llcclass + ')' : '') + (c.otherclass ? ': ' + c.otherclass : '')) + row('Address', c.addr) + row('City, State ZIP', c.city + ', ' + c.state + ' ' + c.zip) + row(c.tintype === 'EIN' ? 'EIN' : 'SSN / ITIN', fmtTin(c.tin, c.tintype), true) + row('IRS certification', 'Checked (under penalties of perjury)') + row('Date', c.signdate) + '<tr><td>Signature</td><td><img class="sg" alt="Your signature" src="' + sig.dataUrl + '"></td></tr></table>';
-      $('reviewbody').innerHTML = h; $('pdfframe').src = pdfUrl;
+      lastSig = sig.dataUrl; renderReview(); $('pdfframe').src = pdfUrl;
       $('formview').hidden = true; $('reviewview').hidden = false; $('paycycle').scrollIntoView({ behavior: 'smooth' });
-    } catch (err) { $('m_form').textContent = 'Could not prepare your W-9. Please try again or use a different browser. (' + (err && err.message ? err.message.slice(0, 80) : 'error') + ')'; }
-    btn.disabled = false; btn.textContent = 'Review';
+    } catch (err) { setMsg('m_form', 'Could not prepare your W-9. Please try again or use a different browser. (' + (err && err.message ? err.message.slice(0, 80) : 'error') + ')'); }
+    btn.disabled = false; btn.innerHTML = bi('Review', 'Revisar');
   });
   $('openpdf').addEventListener('click', function () { if (pdfUrl) window.open(pdfUrl, '_blank'); });
-  $('editBtn').addEventListener('click', function () { $('reviewview').hidden = true; $('formview').hidden = false; $('pdfframe').src = 'about:blank'; $('m_submit').textContent = ''; $('formview').scrollIntoView(); });
+  $('editBtn').addEventListener('click', function () { $('reviewview').hidden = true; $('formview').hidden = false; $('pdfframe').src = 'about:blank'; setMsg('m_submit', ''); $('formview').scrollIntoView(); });
 
   // ---- Submit
   function b64(u) { var s = '', ch = 0x8000; for (var i = 0; i < u.length; i += ch) s += String.fromCharCode.apply(null, u.subarray(i, i + ch)); return btoa(s); }
   $('submitBtn').addEventListener('click', async function () {
-    var btn = this; $('m_submit').textContent = ''; if (!last) return;
-    btn.disabled = true; btn.textContent = 'Submitting\u2026';
+    var btn = this; setMsg('m_submit', ''); if (!last) return;
+    btn.disabled = true; btn.innerHTML = bi('Submitting\u2026', 'Enviando\u2026');
     var d = last.data, payload = { phone: d.phone, lastName: d.lastName, firstName: d.firstName, acctType: d.acctType, acct: d.acct, rout: d.rout,
       w9name: d.w9name, w9biz: d.w9biz, taxclass: d.taxclass, llcclass: d.llcclass, otherclass: d.otherclass, addr: d.addr, city: d.city, state: d.state, zip: d.zip,
       tintype: d.tintype, tin: d.tin, cert: d.cert, signed: true, signdate: d.signdate, confirm: d.confirm, website: document.querySelector('[name=website]').value, pdf: b64(pdfBytes) };
@@ -289,13 +398,21 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
       var r = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow', signal: ctl.signal });
       var j = await r.json();
       if (j && j.ok) {
-        ['acct','rout','tin','phone'].forEach(function (id) { $(id).value = ''; }); ink = false; pdfBytes = null; last = null; $('reviewbody').innerHTML = '';
+        ['acct','rout','tin','phone'].forEach(function (id) { $(id).value = ''; }); ink = false; pdfBytes = null; last = null; lastSig = null; $('reviewbody').innerHTML = '';
         if (pdfUrl) URL.revokeObjectURL(pdfUrl); $('pdfframe').src = 'about:blank';
         $('f').hidden = true; $('paycycle').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
       } else if (j && j.errors) {
-        $('reviewview').hidden = true; $('formview').hidden = false; showErrors(j.errors); $('m_form').textContent = 'Please fix the items marked in red, then Review again.';
-      } else { $('m_submit').textContent = (j && j.error) ? j.error : 'Submission failed. Please try again.'; }
-    } catch (e) { $('m_submit').textContent = 'Could not reach the server. Check your connection and tap Confirm & Submit again. (Do not submit twice if you already saw the success page.)'; }
-    clearTimeout(to); btn.disabled = false; btn.textContent = 'Confirm & Submit';
+        $('reviewview').hidden = true; $('formview').hidden = false; showErrors(j.errors); setMsg('m_form', 'Please fix the items marked in red, then Review again.');
+      } else { setMsg('m_submit', (j && j.error) ? j.error : 'Submission failed. Please try again.'); }
+    } catch (e) { setMsg('m_submit', 'Could not reach the server. Check your connection and tap Confirm & Submit again. (Do not submit twice if you already saw the success page.)'); }
+    clearTimeout(to); btn.disabled = false; btn.innerHTML = bi('Confirm &amp; Submit', 'Confirmar y enviar');
   });
+
+  // ---- language: ?lang=es / ?lang=en, else saved choice, else English
+  Array.prototype.forEach.call(document.querySelectorAll('[data-setlang]'), function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-setlang'), true); }); });
+  (function () {
+    var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    var saved = null; try { saved = localStorage.getItem('delPayLang'); } catch (e) {}
+    if (q === 'es' || q === 'en') setLang(q, true); else setLang(saved === 'es' ? 'es' : 'en', false);
+  })();
 })();

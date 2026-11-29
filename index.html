@@ -28,16 +28,21 @@ button{padding:12px 22px;border:0;border-radius:8px;font-size:1rem;cursor:pointe
 .pri{background:var(--p);color:#fff}.sec{background:var(--b)}.pri[disabled]{opacity:.6}
 .note{background:#fff4e6;border-left:4px solid var(--p);padding:10px 12px;border-radius:6px;font-size:.9rem;margin:0 0 12px}
 .sec-note{background:#f1f5f9;border-radius:8px;padding:8px 10px;font-size:.8rem;color:#475569;margin:0 0 12px}
-.tl{border:1px solid #fdba74;background:#fffaf5;border-radius:12px;padding:14px;margin:0 0 18px}
-.tl h3{margin:0 0 2px;font-size:1.05rem}.tl .sub{margin:0 0 12px;font-size:.85rem;color:#6b7280}
-.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;position:relative}
-.st{background:#fff;border:1px solid var(--b);border-radius:10px;padding:10px 8px;text-align:center;position:relative}
-.st .n{width:26px;height:26px;border-radius:50%;background:var(--p);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px}
-.st .t{font-weight:700;font-size:.9rem;line-height:1.2}.st .d{font-size:.78rem;color:#4b5563;margin-top:4px;line-height:1.3}
-.st .ic{font-size:1.5rem;line-height:1}
-.st.money{border-color:#86efac;background:#f0fdf4}.st.money .n{background:#16a34a}
-.st:not(:last-child)::after{content:"\2192";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:#9a3412;font-weight:700;font-size:1.1rem;z-index:2;background:#fffaf5;border-radius:50%;width:16px;text-align:center;line-height:16px}
-@media(max-width:560px){.steps{grid-template-columns:1fr;gap:16px}.st{display:grid;grid-template-columns:40px 1fr;text-align:left;gap:6px 10px;align-items:center}.st .lead{text-align:center}.st:not(:last-child)::after{content:"\2193";right:auto;left:20px;top:auto;bottom:-16px;transform:none}}
+.tl{border:3px solid #1f2937;background:#fffaf0;border-radius:20px;box-shadow:0 5px 0 #1f2937;padding:14px;margin:0 0 18px}
+.tl h3{margin:0 0 2px;font-size:1.15rem}.tl .sub{margin:0 0 12px;font-size:.85rem;color:#6b7280}
+.tline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.tline:before{content:"";position:absolute;top:32px;left:16.6%;right:16.6%;height:8px;border:3px solid #1f2937;box-sizing:border-box;background:linear-gradient(90deg,#d9480f,#f59f00 55%,#16a34a);border-radius:2px}
+.tn{position:relative;text-align:center;padding:0 6px}
+.tn .dot{width:68px;height:68px;border-radius:50%;margin:0 auto 8px;background:#fff9db;border:4px solid #1f2937;box-shadow:0 4px 0 #1f2937;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.tn.mid .dot{background:#e7f5ff}.tn.end .dot{background:#ebfbee}
+.tn .num{font-size:.7rem;font-weight:700;color:#9a3412;text-transform:uppercase;letter-spacing:.06em}
+.tn .t{font-weight:700;font-size:.95rem;line-height:1.2;margin-top:2px}
+.tn .when{display:inline-block;margin-top:4px;background:#ffe8cc;border:2px solid #1f2937;border-radius:999px;padding:1px 10px;font-weight:700;font-size:.8rem;color:#9a3412}
+.tn.end .when{background:#d3f9d8;color:#166534}
+.tn .d{font-size:.78rem;color:#4b5563;margin-top:4px;line-height:1.3}
+.tn .eg{font-size:.78rem;color:#111827;margin-top:4px;font-weight:600}
+@media(max-width:600px){.tline{grid-template-columns:1fr;gap:18px}.tline:before{top:34px;bottom:34px;left:31px;right:auto;width:8px;height:auto;background:linear-gradient(180deg,#d9480f,#f59f00 55%,#16a34a)}
+.tn{display:grid;grid-template-columns:68px 1fr;gap:0 14px;text-align:left;padding:0;align-items:start}.tn .dot{margin:0;grid-row:1/span 5}.tn .when{justify-self:start}}
 .ex{margin:12px 0 0;font-size:.85rem;background:#fff;border:1px dashed #fdba74;border-radius:8px;padding:8px 10px}
 .tl .meta{margin:8px 0 0;font-size:.8rem;color:#374151}
 #sigwrap{border:1px solid var(--b);border-radius:8px;background:#fff;position:relative}
@@ -64,11 +69,11 @@ button{padding:12px 22px;border:0;border-radius:8px;font-size:1rem;cursor:pointe
 <div class="tl" id="paycycle" aria-label="Pay cycle">
 <h3>&#128176; How you get paid: NET 7</h3>
 <p class="sub">Pay is sent by direct deposit. Here is when to expect your money.</p>
-<div class="steps">
-<div class="st"><div class="lead"><div class="n">1</div></div><div><div class="t">&#128666; Work week</div><div class="d"><b>Saturday &ndash; Friday</b><br>You deliver during this billing week.</div></div></div>
-<div class="st"><div class="lead"><div class="n">2</div></div><div><div class="t">&#128228; Payment sent</div><div class="d"><b>The following Friday</b><br>DEL Finance initiates your payment.</div></div></div>
-<div class="st money"><div class="lead"><div class="n">3</div></div><div><div class="t">&#127974; Money arrives</div><div class="d"><b>Mon &ndash; Wed</b> of the week after<br>Funds land in your bank account.</div></div></div>
-</div>
+<ol class="tline">
+<li class="tn"><div class="dot" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><g stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="16" width="34" height="26" rx="6" fill="#ffd43b"/><path d="M38 24h10l9 9v9H38z" fill="#4dabf7"/><path d="M44 28h4l5 5h-9z" fill="#e7f5ff"/><circle cx="17" cy="45" r="7" fill="#868e96"/><circle cx="17" cy="45" r="2.5" fill="#fff" stroke="none"/><circle cx="47" cy="45" r="7" fill="#868e96"/><circle cx="47" cy="45" r="2.5" fill="#fff" stroke="none"/><path d="M11 26h14M11 32h9" stroke="#fff" stroke-width="3.5"/></g></svg></div><div class="num">Step 1</div><div class="t">Work week</div><div class="when">Sat &ndash; Fri</div><div class="d">You deliver during this billing week.</div><div class="eg">e.g. Sat 11/28 &ndash; Fri 12/4</div></li>
+<li class="tn mid"><div class="dot" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><g stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="16" width="38" height="28" rx="6" fill="#fff"/><path d="M10 20l17 13 17-13" fill="none"/><circle cx="46" cy="42" r="13" fill="#51cf66"/><path d="M46 35v14M50 38.5c-1-2-7-2-7 1.2 0 4 8 2 8 6 0 3.500-6.500 3.500-8 1" fill="none" stroke-width="2.600"/></g><path d="M3 24h6M1 31h7M4 38h5" stroke="#f59f00" stroke-width="3" stroke-linecap="round"/></svg></div><div class="num">Step 2</div><div class="t">Payment initiated</div><div class="when">Following Friday</div><div class="d">DEL Finance sends your payment.</div><div class="eg">e.g. Fri 12/11</div></li>
+<li class="tn end"><div class="dot" aria-hidden="true"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><g stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 24L32 8l26 16z" fill="#ffa8a8"/><rect x="9" y="24" width="46" height="6" rx="2" fill="#fff"/><rect x="13" y="32" width="7" height="16" rx="2" fill="#ffe066"/><rect x="28.500" y="32" width="7" height="16" rx="2" fill="#ffe066"/><rect x="44" y="32" width="7" height="16" rx="2" fill="#ffe066"/><rect x="6" y="49" width="52" height="8" rx="3" fill="#74c0fc"/><circle cx="32" cy="17" r="3" fill="#fff"/></g><g fill="#f59f00" stroke="#1f2937" stroke-width="2"><circle cx="56" cy="14" r="7"/></g><path d="M56 10.500v7M58.500 12c-.8-1.500-5-1-5 .8 0 2 5 1 5 3" fill="none" stroke="#1f2937" stroke-width="1.800" stroke-linecap="round"/></svg></div><div class="num">Step 3</div><div class="t">Money in your bank</div><div class="when">Mon &ndash; Wed next week</div><div class="d">Direct deposit lands in your account.</div><div class="eg">e.g. Mon 12/14 &ndash; Wed 12/16</div></li>
+</ol>
 <p class="ex"><b>Example:</b> work Sat 11/28 &ndash; Fri 12/4 &rarr; payment sent Fri 12/11 &rarr; arrives ~Mon 12/14 &ndash; Wed 12/16.</p>
 <p class="meta">Questions about payment or fines: <a href="mailto:spxsupportteam@gmail.com">spxsupportteam@gmail.com</a>. Please do not send bank info by text or WhatsApp &ndash; only use this form.</p>
 </div>

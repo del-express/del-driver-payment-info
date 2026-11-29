@@ -23,7 +23,7 @@ input:focus,select:focus{outline:2px solid #f59f0066;border-color:var(--p)}
 .err{border-color:#dc2626!important}.msg{color:#dc2626;font-size:.78rem;min-height:1.1em;margin-top:2px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{font-weight:400;border:1px solid var(--b);padding:8px 12px;border-radius:20px;display:flex;gap:6px;align-items:center;margin:0}
 .opts input{width:auto;margin:0}
-.cons label{font-weight:400;display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:.88rem}.cons input{width:auto;margin-top:3px}
+.cons label{font-weight:400;display:flex;gap:12px;align-items:flex-start;margin:8px 0;font-size:.9rem;line-height:1.4;min-height:44px;padding:10px 12px;border:1px solid var(--b);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}.cons label:has(input:checked){border-color:var(--p);background:#fff7f0}.cons input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 26px;width:26px;height:26px;margin:-2px 0 0;border:2px solid #6b7280;border-radius:7px;background:#fff center/18px 18px no-repeat;cursor:pointer;transition:background-color .15s,border-color .15s}.cons input[type=checkbox]:checked{background-color:var(--p);border-color:var(--p);background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E")}.cons input[type=checkbox]:focus-visible{outline:3px solid #f59f0099;outline-offset:2px}.cons input.err,.cons label:has(input.err){border-color:#dc2626}
 button{padding:12px 22px;border:0;border-radius:8px;font-size:1rem;cursor:pointer}
 .pri{background:var(--p);color:#fff}.sec{background:var(--b)}.pri[disabled]{opacity:.6}
 .note{background:#fff4e6;border-left:4px solid var(--p);padding:10px 12px;border-radius:6px;font-size:.9rem;margin:0 0 12px}
@@ -53,8 +53,10 @@ button{padding:12px 22px;border:0;border-radius:8px;font-size:1rem;cursor:pointe
 .rv td{padding:6px 8px;border-bottom:1px solid var(--b);vertical-align:top;word-break:break-word}.rv td:first-child{width:42%;color:#6b7280}
 .rv .mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em}
 .rv img.sg{max-width:100%;max-height:90px;border:1px solid var(--b);border-radius:6px;background:#fff}
-.rv iframe{width:100%;height:520px;border:1px solid var(--b);border-radius:8px}
-@media(max-width:700px){.rv iframe{display:none}}
+.w9prev{position:relative;width:100%;aspect-ratio:612/620;background:#fff url(w9-page1.jpg) top left/100% auto no-repeat;border:1px solid var(--b);border-radius:8px;overflow:hidden;font-family:Helvetica,Arial,sans-serif;color:#0b1b4d}
+.w9prev .f{position:absolute;white-space:nowrap;line-height:1}
+.w9prev img{position:absolute}
+.pdfl{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:8px;background:var(--b);color:var(--d);text-decoration:none;font-weight:600;font-size:.9rem}
 .btns{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
 .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
 .bank{font-size:.82rem;margin-top:2px;padding:6px 8px;border-radius:8px;background:#ebfbee;color:#166534;border:1px solid #b2f2bb}.bank.nf{background:#fff9db;color:#8a5a00;border-color:#ffe066}
@@ -144,7 +146,7 @@ body.es [data-l="en"]{display:none!important}
 <div style="max-width:240px;margin-top:8px"><label for="signdate"><span data-l="en">Date *</span><span data-l="es" lang="es">Fecha *</span></label><input type="date" id="signdate"><div class="msg" id="m_signdate"></div></div>
 
 <h2><span data-l="en">Confirmation</span><span data-l="es" lang="es">Confirmación</span></h2>
-<div class="cons"><label><input type="checkbox" id="confirm"><span>&#128313;<span data-l="en">I confirm all information provided is true and accurate. Incorrect information may affect payment. *</span><span data-l="es" lang="es">Confirmo que toda la información que proporcioné es verdadera y precisa. Una información incorrecta puede afectar el pago. *</span></span></label></div>
+<div class="cons"><label><input type="checkbox" id="confirm"><span><span data-l="en">I confirm all information provided is true and accurate. Incorrect information may affect payment. *</span><span data-l="es" lang="es">Confirmo que toda la información que proporcioné es verdadera y precisa. Una información incorrecta puede afectar el pago. *</span></span></label></div>
 <div class="msg" id="m_confirm"></div>
 <div class="btns"><span></span><button type="button" class="pri" id="reviewBtn"><span data-l="en">Review</span><span data-l="es" lang="es">Revisar</span></button></div>
 <div class="msg" id="m_form" style="text-align:right"></div>
@@ -155,9 +157,9 @@ body.es [data-l="en"]{display:none!important}
 <p class="note"><span data-l="en">Please check every item carefully. Wrong bank numbers can delay or lose your payment. If anything is wrong, tap <b>Edit</b>.</span><span data-l="es" lang="es">Revisa cada dato con cuidado. Un número de cuenta o de ruta incorrecto puede retrasar o impedir tu pago. Si algo está mal, toca <b>Editar</b>.</span></p>
 <div id="reviewbody"></div>
 <h3><span data-l="en">Your W-9 (PDF preview)</span><span data-l="es" lang="es">Tu W-9 (vista previa del PDF)</span></h3>
-<p class="hint"><span data-l="en">This is the official IRS Form W-9 that will be saved with your signature.</span><span data-l="es" lang="es">Este es el Formulario W-9 oficial del IRS que se guardará con tu firma.</span></p>
-<p><button type="button" class="sec" id="openpdf"><span data-l="en">Open W-9 PDF preview</span><span data-l="es" lang="es">Abrir vista previa del PDF W-9</span></button></p>
-<iframe id="pdfframe" title="W-9 preview"></iframe>
+<p class="hint"><span data-l="en">This is page 1 of the official IRS Form W-9 that will be saved with your signature.</span><span data-l="es" lang="es">Esta es la página 1 del Formulario W-9 oficial del IRS que se guardará con tu firma.</span></p>
+<div class="w9prev" id="w9prev" aria-label="W-9 preview"></div>
+<p style="margin-top:8px"><a class="pdfl" id="pdflink" href="#" target="_blank" rel="noopener" download="W-9.pdf">&#128196; <span data-l="en">Open / download the W-9 PDF (optional)</span><span data-l="es" lang="es">Abrir / descargar el PDF del W-9 (opcional)</span></a></p>
 <div class="btns"><button type="button" class="sec" id="editBtn"><span data-l="en">Edit</span><span data-l="es" lang="es">Editar</span></button><button type="button" class="pri" id="submitBtn"><span data-l="en">Confirm &amp; Submit</span><span data-l="es" lang="es">Confirmar y enviar</span></button></div>
 <div class="msg" id="m_submit" style="text-align:right"></div>
 </div>

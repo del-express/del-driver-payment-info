@@ -394,6 +394,27 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
       '<tr><td>' + L('Signature', 'Firma') + '</td><td><img class="sg" alt="' + L('Your signature', 'Tu firma') + '" src="' + lastSig + '"></td></tr></table>';
     $('reviewbody').innerHTML = h;
   }
+
+  // ---- W-9 preview drawn in HTML over an image of the blank form (works in iOS Safari and in-app browsers; no popups)
+  var W9W = 612, W9H = 620, W9TOP = 792; // preview shows PDF y from 792 down to 172
+  function w9Preview(c, sigUrl) {
+    var box = $('w9prev'); if (!box) return;
+    var w = box.clientWidth || 340, k = w / W9W, out = [];
+    function txt(s, x, yBase, size) { out.push('<span class="f" style="left:' + (x * k) + 'px;top:' + ((W9TOP - yBase - 0.78 * size) * k) + 'px;font-size:' + (size * k) + 'px">' + esc(s) + '</span>'); }
+    function comb(s, x, y, wd, n) { var cw = wd / n; for (var i = 0; i < s.length; i++) txt(s.charAt(i), x + cw * i + cw / 2 - 3, y + 7, 12); }
+    txt(c.w9name, 61, 663, 10); if (c.w9biz) txt(c.w9biz, 61, 639, 10);
+    var cb = { individual: [73, 604], ccorp: [180, 604], scorp: [252, 604], partnership: [324, 604], trust: [389, 604], llc: [73, 590], other: [73, 554] }[c.taxclass];
+    if (cb) txt('\u2714', cb[0], cb[1] + 0.5, 9);
+    if (c.taxclass === 'llc') txt(c.llcclass, 428, 591, 9);
+    if (c.taxclass === 'other') txt(c.otherclass, 164, 555, 9);
+    txt(c.addr, 61, 495, 10); txt(c.city + ', ' + c.state + ' ' + c.zip, 61, 471, 10);
+    if (c.tintype === 'EIN') { comb(c.tin.slice(0, 2), 418, 348, 29, 2); comb(c.tin.slice(2), 461, 348, 101, 7); }
+    else { comb(c.tin.slice(0, 3), 418, 396, 43, 3); comb(c.tin.slice(3, 5), 475, 396, 29, 2); comb(c.tin.slice(5), 518, 396, 58, 4); }
+    var d = c.signdate.split('-'); txt(d[1] + '/' + d[2] + '/' + d[0], 412, 199, 10);
+    if (sigUrl) out.push('<img alt="" src="' + sigUrl + '" style="left:' + (175 * k) + 'px;top:' + ((W9TOP - 186 - 24) * k) + 'px;max-width:' + (190 * k) + 'px;height:' + (24 * k) + 'px;object-fit:contain;object-position:left bottom">');
+    box.innerHTML = out.join('');
+  }
+  window.addEventListener('resize', function () { if (last && !$('reviewview').hidden) w9Preview(last.clean, lastSig); });
   $('reviewBtn').addEventListener('click', async function () {
     clearAllErrors();
     var data = collect(), res = DELV.validate(data, today());
@@ -407,13 +428,12 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
       pdfUrl = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
       last = { data: data, clean: c };
-      lastSig = sig.dataUrl; renderReview(); $('pdfframe').src = pdfUrl;
-      $('formview').hidden = true; $('reviewview').hidden = false; $('paycycle').scrollIntoView({ behavior: 'smooth' });
+      lastSig = sig.dataUrl; renderReview(); $('pdflink').href = pdfUrl;
+      $('formview').hidden = true; $('paycycle').hidden = true; $('reviewview').hidden = false; w9Preview(last.clean, lastSig); window.scrollTo(0, 0); var rvTop = $('reviewview').getBoundingClientRect().top + (window.pageYOffset || 0) - 8; window.scrollTo(0, Math.max(0, rvTop));
     } catch (err) { setMsg('m_form', 'Could not prepare your W-9. Please try again or use a different browser. (' + (err && err.message ? err.message.slice(0, 80) : 'error') + ')'); }
     btn.disabled = false; btn.innerHTML = bi('Review', 'Revisar');
   });
-  $('openpdf').addEventListener('click', function () { if (pdfUrl) window.open(pdfUrl, '_blank'); });
-  $('editBtn').addEventListener('click', function () { $('reviewview').hidden = true; $('formview').hidden = false; $('pdfframe').src = 'about:blank'; setMsg('m_submit', ''); $('formview').scrollIntoView(); });
+  $('editBtn').addEventListener('click', function () { $('reviewview').hidden = true; $('paycycle').hidden = false; $('formview').hidden = false; setMsg('m_submit', ''); $('formview').scrollIntoView(); });
 
   // ---- Submit
   function b64(u) { var s = '', ch = 0x8000; for (var i = 0; i < u.length; i += ch) s += String.fromCharCode.apply(null, u.subarray(i, i + ch)); return btoa(s); }
@@ -429,10 +449,10 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
       var j = await r.json();
       if (j && j.ok) {
         ['acct','rout','tin','phone','email'].forEach(function (id) { $(id).value = ''; }); ink = false; pdfBytes = null; last = null; lastSig = null; $('reviewbody').innerHTML = '';
-        if (pdfUrl) URL.revokeObjectURL(pdfUrl); $('pdfframe').src = 'about:blank';
+        if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = null; $('pdflink').href = '#'; $('w9prev').innerHTML = '';
         $('f').hidden = true; $('paycycle').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
       } else if (j && j.errors) {
-        $('reviewview').hidden = true; $('formview').hidden = false; showErrors(j.errors); setMsg('m_form', 'Please fix the items marked in red, then Review again.');
+        $('reviewview').hidden = true; $('paycycle').hidden = false; $('formview').hidden = false; showErrors(j.errors); setMsg('m_form', 'Please fix the items marked in red, then Review again.');
       } else { setMsg('m_submit', (j && j.error) ? j.error : 'Submission failed. Please try again.'); }
     } catch (e) { setMsg('m_submit', 'Could not reach the server. Check your connection and tap Confirm & Submit again. (Do not submit twice if you already saw the success page.)'); }
     clearTimeout(to); btn.disabled = false; btn.innerHTML = bi('Confirm &amp; Submit', 'Confirmar y enviar');

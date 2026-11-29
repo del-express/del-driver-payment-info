@@ -61,17 +61,13 @@ var DELV = (function () {
     else if (v.length < 4 || v.length > 17) e.acct = 'Account number must be 4 to 17 digits. Use your bank account number, not your card number.';
     else if (allSame(v)) e.acct = 'This account number does not look valid. Please check it.';
     else c.acct = v;
-    if (!sq(x.acct2)) e.acct2 = 'Please re-enter the account number.';
-    else if (sq(x.acct2) !== sq(x.acct)) e.acct2 = 'Account numbers do not match. Please re-enter.';
-    // Routing: exactly 9 digits + ABA checksum + confirm
+    // Routing: exactly 9 digits + ABA checksum
     v = sq(x.rout);
     if (!v) e.rout = 'Routing number is required.';
     else if (!/^\d+$/.test(v)) e.rout = 'Routing number can only contain digits (no letters or symbols).';
     else if (v.length !== 9) e.rout = 'Routing number must be exactly 9 digits (you entered ' + v.length + ').';
     else if (!abaOk(v)) e.rout = 'This routing number is not valid (failed the bank check-digit test). Please check it against your check or bank app.';
     else c.rout = v;
-    if (!sq(x.rout2)) e.rout2 = 'Please re-enter the routing number.';
-    else if (sq(x.rout2) !== sq(x.rout)) e.rout2 = 'Routing numbers do not match. Please re-enter.';
     // W-9 Line 1 / Line 2
     v = s(x.w9name).replace(/\s+/g, ' ');
     if (!v) e.w9name = 'Name (W-9 line 1) is required.';
@@ -128,8 +124,6 @@ var DELV = (function () {
       var te = tinCheck(c.tintype || 'SSN', t9);
       if (te) e.tin = te; else c.tin = t9;
     }
-    if (!sq(x.tin2)) e.tin2 = 'Please re-enter the number.';
-    else if (sq(x.tin2) !== t9) e.tin2 = 'Numbers do not match. Please re-enter.';
     // Certification / signature / date / confirmation
     if (x.cert !== true) e.cert = 'You must check the IRS certification box to continue.';
     if (x.signed !== true) e.sig = 'Please sign in the box above.';
@@ -196,7 +190,7 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
 (function () {
   var SUBMIT_URL = 'REPLACE_ME';
   var $ = function (id) { return document.getElementById(id); };
-  var FIELDS = ['phone','lastName','firstName','acct','acct2','rout','rout2','w9name','w9biz','llcclass','otherclass','addr','city','state','zip','tin','tin2','signdate'];
+  var FIELDS = ['phone','lastName','firstName','acct','rout','w9name','w9biz','llcclass','otherclass','addr','city','state','zip','tin','signdate'];
   var TC_LABEL = { individual: 'Individual / sole proprietor', ccorp: 'C corporation', scorp: 'S corporation', partnership: 'Partnership', trust: 'Trust / estate', llc: 'LLC', other: 'Other' };
   var pdfBytes = null, pdfUrl = null, w9Touched = false, last = null;
 
@@ -205,10 +199,8 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
   // ---- today's date (US Eastern)
   function today() { var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); return p; }
   $('signdate').value = today();
-  // ---- no paste on the "enter twice" boxes
-  ['acct2', 'rout2', 'tin2'].forEach(function (id) { ['paste', 'drop'].forEach(function (ev) { $(id).addEventListener(ev, function (e) { e.preventDefault(); showMsg(id, 'Please type it again instead of pasting.'); }); }); });
   // ---- digits only helpers (as they type)
-  ['acct', 'acct2', 'rout', 'rout2', 'tin', 'tin2', 'zip'].forEach(function (id) {
+  ['acct', 'rout', 'tin', 'zip'].forEach(function (id) {
     $(id).addEventListener('input', function () { var v = this.value.replace(/[^\d\-\s]/g, ''); if (v !== this.value) this.value = v; clearMsg(id); });
   });
   FIELDS.forEach(function (id) { $(id).addEventListener('input', function () { clearMsg(id); }); });
@@ -289,15 +281,15 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
   $('submitBtn').addEventListener('click', async function () {
     var btn = this; $('m_submit').textContent = ''; if (!last) return;
     btn.disabled = true; btn.textContent = 'Submitting\u2026';
-    var d = last.data, payload = { phone: d.phone, lastName: d.lastName, firstName: d.firstName, acctType: d.acctType, acct: d.acct, acct2: d.acct2, rout: d.rout, rout2: d.rout2,
+    var d = last.data, payload = { phone: d.phone, lastName: d.lastName, firstName: d.firstName, acctType: d.acctType, acct: d.acct, rout: d.rout,
       w9name: d.w9name, w9biz: d.w9biz, taxclass: d.taxclass, llcclass: d.llcclass, otherclass: d.otherclass, addr: d.addr, city: d.city, state: d.state, zip: d.zip,
-      tintype: d.tintype, tin: d.tin, tin2: d.tin2, cert: d.cert, signed: true, signdate: d.signdate, confirm: d.confirm, website: document.querySelector('[name=website]').value, pdf: b64(pdfBytes) };
+      tintype: d.tintype, tin: d.tin, cert: d.cert, signed: true, signdate: d.signdate, confirm: d.confirm, website: document.querySelector('[name=website]').value, pdf: b64(pdfBytes) };
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 90000);
     try {
       var r = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow', signal: ctl.signal });
       var j = await r.json();
       if (j && j.ok) {
-        ['acct','acct2','rout','rout2','tin','tin2','phone'].forEach(function (id) { $(id).value = ''; }); ink = false; pdfBytes = null; last = null; $('reviewbody').innerHTML = '';
+        ['acct','rout','tin','phone'].forEach(function (id) { $(id).value = ''; }); ink = false; pdfBytes = null; last = null; $('reviewbody').innerHTML = '';
         if (pdfUrl) URL.revokeObjectURL(pdfUrl); $('pdfframe').src = 'about:blank';
         $('f').hidden = true; $('paycycle').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
       } else if (j && j.errors) {

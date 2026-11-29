@@ -81,7 +81,7 @@ button{padding:12px 22px;border:0;border-radius:8px;font-size:1rem;cursor:pointe
 <form id="f" novalidate autocomplete="off">
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div id="formview">
-<p class="note">A payment notification will be sent after processing. Please double-check every number &ndash; you will enter your account, routing and tax ID numbers twice, then review everything before you submit.</p>
+<p class="note">A payment notification will be sent after processing. Please double-check every number, then review everything on the next screen before you submit.</p>
 <h2 class="first">Payment Information &ndash; Direct Deposit</h2>
 <div class="g">
 <div class="full"><label for="phone">Phone Number *</label><p class="hint">The phone number where you receive text messages (10 digits).</p><input type="tel" id="phone" inputmode="tel" autocomplete="tel"><div class="msg" id="m_phone"></div></div>
@@ -91,9 +91,7 @@ button{padding:12px 22px;border:0;border-radius:8px;font-size:1rem;cursor:pointe
 <div class="full"><label>Account Type *</label><p class="hint">Checking or savings account.</p>
 <div class="opts" id="acctType"><label><input type="radio" name="acctType" value="Checking account"> Checking account</label><label><input type="radio" name="acctType" value="Savings Account"> Savings Account</label></div><div class="msg" id="m_acctType"></div></div>
 <div><label for="acct">Account Number *</label><p class="hint">&#128073; Your bank account number, NOT your debit card number (4&ndash;17 digits).</p><input type="text" id="acct" inputmode="numeric" autocomplete="off"><div class="msg" id="m_acct"></div></div>
-<div><label for="acct2">Re-enter Account Number *</label><p class="hint">Type it again (don't paste).</p><input type="text" id="acct2" inputmode="numeric" autocomplete="off"><div class="msg" id="m_acct2"></div></div>
 <div><label for="rout">Routing Number *</label><p class="hint">&#128073; 9-digit number, NOT your card number.</p><input type="text" id="rout" inputmode="numeric" maxlength="12" autocomplete="off"><div class="msg" id="m_rout"></div></div>
-<div><label for="rout2">Re-enter Routing Number *</label><p class="hint">Type it again (don't paste).</p><input type="text" id="rout2" inputmode="numeric" maxlength="12" autocomplete="off"><div class="msg" id="m_rout2"></div></div>
 </div>
 
 <h2>Form W-9 (IRS)</h2>
@@ -117,8 +115,7 @@ button{padding:12px 22px;border:0;border-radius:8px;font-size:1rem;cursor:pointe
 <div class="g" style="grid-template-columns:1fr 1fr;gap:12px"><div><label for="state">State *</label><select id="state"></select><div class="msg" id="m_state"></div></div><div><label for="zip">ZIP code *</label><input type="text" id="zip" inputmode="numeric" autocomplete="postal-code"><div class="msg" id="m_zip"></div></div></div>
 <div class="full"><label>Part I &ndash; Taxpayer Identification Number (TIN) *</label><p class="hint">Enter ONE: your Social Security Number (or ITIN), or your Employer Identification Number (EIN). 9 digits. Drivers working as individuals normally use their SSN/ITIN.</p>
 <div class="opts" id="tintype"><label><input type="radio" name="tintype" value="SSN"> SSN / ITIN</label><label><input type="radio" name="tintype" value="EIN"> EIN</label></div><div class="msg" id="m_tintype"></div></div>
-<div><label for="tin">SSN / ITIN / EIN Number *</label><p class="hint">9 digits (dashes OK).</p><input type="text" id="tin" inputmode="numeric" maxlength="12" autocomplete="off"><div class="msg" id="m_tin"></div></div>
-<div><label for="tin2">Re-enter number *</label><p class="hint">Type it again (don't paste).</p><input type="text" id="tin2" inputmode="numeric" maxlength="12" autocomplete="off"><div class="msg" id="m_tin2"></div></div>
+<div class="full"><label for="tin">SSN / ITIN / EIN Number *</label><p class="hint">9 digits (dashes OK).</p><input type="text" id="tin" inputmode="numeric" maxlength="12" autocomplete="off"><div class="msg" id="m_tin"></div></div>
 </div>
 
 <h2>Part II &ndash; Certification &amp; Signature</h2>

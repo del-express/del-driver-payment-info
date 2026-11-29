@@ -50,6 +50,12 @@ var DELV = (function () {
       else if (!NAME_RE.test(t)) e[k] = label + ' can only contain letters, spaces, hyphens (-) and apostrophes (\u2019).';
       else c[k] = t;
     });
+    // Email: required, simple safe format check
+    v = s(x.email).toLowerCase();
+    if (!v) e.email = 'Email is required.';
+    else if (v.length > 100) e.email = 'Email is too long (max 100 characters).';
+    else if (!/^[a-z0-9](?:[a-z0-9._%+\-]*[a-z0-9_%+\-])?@[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?)*\.[a-z]{2,}$/.test(v) || v.indexOf('..') >= 0) e.email = 'Please enter a valid email address (example: name@gmail.com).';
+    else c.email = v;
     // Account type
     v = s(x.acctType);
     if (v !== 'Checking account' && v !== 'Savings Account') e.acctType = 'Please choose Checking or Savings.';
@@ -190,7 +196,7 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
 (function () {
   var SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbzycxUeVj_G7jjPLPcQ77af_bNwNuikliL5OMisc2BVdPXvCVWiwJepCZJnJaKXuNFV/exec';
   var $ = function (id) { return document.getElementById(id); };
-  var FIELDS = ['phone','lastName','firstName','acct','rout','w9name','w9biz','llcclass','otherclass','addr','city','state','zip','tin','signdate'];
+  var FIELDS = ['phone','email','lastName','firstName','acct','rout','w9name','w9biz','llcclass','otherclass','addr','city','state','zip','tin','signdate'];
   var TC_LABEL = { individual: 'Individual / sole proprietor', ccorp: 'C corporation', scorp: 'S corporation', partnership: 'Partnership', trust: 'Trust / estate', llc: 'LLC', other: 'Other' };
   var pdfBytes = null, pdfUrl = null, w9Touched = false, last = null, lastSig = null;
 
@@ -207,6 +213,9 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
     'First Name is too long (max 50 characters).': 'El nombre es demasiado largo (máximo 50 caracteres).',
     'Last Name can only contain letters, spaces, hyphens (-) and apostrophes (\u2019).': 'El apellido solo puede tener letras, espacios, guiones (-) y apóstrofos (\u2019).',
     'First Name can only contain letters, spaces, hyphens (-) and apostrophes (\u2019).': 'El nombre solo puede tener letras, espacios, guiones (-) y apóstrofos (\u2019).',
+    'Email is required.': 'El correo electrónico es obligatorio.',
+    'Email is too long (max 100 characters).': 'El correo electrónico es demasiado largo (máximo 100 caracteres).',
+    'Please enter a valid email address (example: name@gmail.com).': 'Escribe un correo electrónico válido (ejemplo: nombre@gmail.com).',
     'Please choose Checking or Savings.': 'Elige cuenta corriente o de ahorros.',
     'Account number is required.': 'El número de cuenta es obligatorio.',
     'Account number can only contain digits (no letters or symbols).': 'El número de cuenta solo puede tener dígitos (sin letras ni símbolos).',
@@ -352,6 +361,7 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
     var tc = (es ? TC_ES[c.taxclass] : TC_LABEL[c.taxclass]) + (c.llcclass ? ' (' + c.llcclass + ')' : '') + (c.otherclass ? ': ' + c.otherclass : '');
     var h = '<h3>' + L('Payment information', 'Información de pago') + '</h3><table>' +
       row(L('Phone Number', 'Número de teléfono'), c.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')) +
+      row(L('Email', 'Correo electrónico'), c.email) +
       row(L('Last Name', 'Apellido'), c.lastName) + row(L('First Name', 'Nombre'), c.firstName) +
       row(L('Account Type', 'Tipo de cuenta'), acctTypeShown) +
       row(L('Account Number', 'Número de cuenta'), c.acct, true) + row(L('Routing Number', 'Número de ruta (routing)'), c.rout, true) + '</table>';
@@ -390,7 +400,7 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
   $('submitBtn').addEventListener('click', async function () {
     var btn = this; setMsg('m_submit', ''); if (!last) return;
     btn.disabled = true; btn.innerHTML = bi('Submitting\u2026', 'Enviando\u2026');
-    var d = last.data, payload = { phone: d.phone, lastName: d.lastName, firstName: d.firstName, acctType: d.acctType, acct: d.acct, rout: d.rout,
+    var d = last.data, payload = { phone: d.phone, email: d.email, lastName: d.lastName, firstName: d.firstName, acctType: d.acctType, acct: d.acct, rout: d.rout,
       w9name: d.w9name, w9biz: d.w9biz, taxclass: d.taxclass, llcclass: d.llcclass, otherclass: d.otherclass, addr: d.addr, city: d.city, state: d.state, zip: d.zip,
       tintype: d.tintype, tin: d.tin, cert: d.cert, signed: true, signdate: d.signdate, confirm: d.confirm, website: document.querySelector('[name=website]').value, pdf: b64(pdfBytes) };
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 90000);
@@ -398,7 +408,7 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
       var r = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow', signal: ctl.signal });
       var j = await r.json();
       if (j && j.ok) {
-        ['acct','rout','tin','phone'].forEach(function (id) { $(id).value = ''; }); ink = false; pdfBytes = null; last = null; lastSig = null; $('reviewbody').innerHTML = '';
+        ['acct','rout','tin','phone','email'].forEach(function (id) { $(id).value = ''; }); ink = false; pdfBytes = null; last = null; lastSig = null; $('reviewbody').innerHTML = '';
         if (pdfUrl) URL.revokeObjectURL(pdfUrl); $('pdfframe').src = 'about:blank';
         $('f').hidden = true; $('paycycle').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
       } else if (j && j.errors) {

@@ -301,6 +301,24 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
     $(id).addEventListener('input', function () { var v = this.value.replace(/[^\d\-\s]/g, ''); if (v !== this.value) this.value = v; clearMsg(id); });
   });
   FIELDS.forEach(function (id) { $(id).addEventListener('input', function () { clearMsg(id); }); });
+
+  // ---- bank name from the bundled Federal Reserve FedACH directory (static file; the number never leaves the page)
+  var RT = null, rtLoading = null;
+  function loadRT() { if (RT) return Promise.resolve(RT); if (!rtLoading) rtLoading = fetch('routing.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }).then(function (j) { RT = j; return j; }).catch(function () { rtLoading = null; return null; }); return rtLoading; }
+  function bankFor(d) { if (!RT || !/^\d{9}$/.test(d)) return null; var i = RT.r[d]; return i == null ? '' : RT.n[i]; }
+  function showBank() {
+    var el = $('bankinfo'), d = $('rout').value.replace(/[\s\-]/g, '');
+    if (!/^\d{9}$/.test(d) || !DELV.abaOk(d)) { el.hidden = true; el.innerHTML = ''; return; }
+    loadRT().then(function () {
+      if ($('rout').value.replace(/[\s\-]/g, '') !== d) return;
+      var name = bankFor(d);
+      if (name === null) { el.hidden = true; return; }
+      el.hidden = false;
+      if (name) { el.className = 'bank'; el.innerHTML = '&#127974; ' + bi('Bank: ', 'Banco: ') + '<b>' + esc(name) + '</b>'; }
+      else { el.className = 'bank nf'; el.innerHTML = bi('Bank not found &mdash; please double-check the routing number.', 'No encontramos el banco; revisa bien el número de ruta.'); }
+    });
+  }
+  $('rout').addEventListener('input', showBank);
   // ---- prefill W-9 line 1 from the names above (until the driver edits it)
   $('w9name').addEventListener('input', function () { w9Touched = true; });
   function prefill() { if (!w9Touched) $('w9name').value = ($('firstName').value.trim() + ' ' + $('lastName').value.trim()).trim(); }
@@ -364,7 +382,8 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
       row(L('Email', 'Correo electrónico'), c.email) +
       row(L('Last Name', 'Apellido'), c.lastName) + row(L('First Name', 'Nombre'), c.firstName) +
       row(L('Account Type', 'Tipo de cuenta'), acctTypeShown) +
-      row(L('Account Number', 'Número de cuenta'), c.acct, true) + row(L('Routing Number', 'Número de ruta (routing)'), c.rout, true) + '</table>';
+      row(L('Account Number', 'Número de cuenta'), c.acct, true) + row(L('Routing Number', 'Número de ruta (routing)'), c.rout, true) +
+      row(L('Bank (from routing number)', 'Banco (según el número de ruta)'), (function (n) { return n ? n : (n === '' ? L('Not found \u2014 please double-check', 'No encontrado; revísalo bien') : ''); })(bankFor(c.rout))) + '</table>';
     h += '<h3>W-9</h3><table>' + row(L('Line 1 \u2013 Name', 'Línea 1 \u2013 Nombre'), c.w9name) +
       row(L('Line 2 \u2013 Business name', 'Línea 2 \u2013 Nombre del negocio'), c.w9biz) +
       row(L('Tax classification', 'Clasificación tributaria'), tc) +
@@ -382,6 +401,7 @@ async function buildW9(PDFLib, fw9Bytes, c, sigPng) {
     var btn = this; btn.disabled = true; btn.innerHTML = bi('Preparing\u2026', 'Preparando\u2026');
     try {
       var c = res.clean, sig = sigBlob();
+      await loadRT();
       var buf = await (await fetch('fw9.pdf', { cache: 'force-cache' })).arrayBuffer();
       pdfBytes = await buildW9(PDFLib, new Uint8Array(buf), c, sig.bytes);
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);

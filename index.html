@@ -57,6 +57,9 @@ button{padding:12px 22px;border:0;border-radius:8px;font-size:1rem;cursor:pointe
 @media(max-width:700px){.rv iframe{display:none}}
 .btns{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
 .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.bank{font-size:.82rem;margin-top:2px;padding:6px 8px;border-radius:8px;background:#ebfbee;color:#166534;border:1px solid #b2f2bb}.bank.nf{background:#fff9db;color:#8a5a00;border-color:#ffe066}
+.contact{display:flex;flex-direction:column;gap:10px;margin:14px 0;text-align:left}.contact .box{border:1px solid var(--b);border-radius:12px;padding:10px 12px;font-size:.9rem}
+.wabtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:11px 14px;background:#25D366;color:#fff;font-weight:700;text-decoration:none;border-radius:10px}
 .done{text-align:center;padding:10px 0}.done .ok{font-size:2.2rem}
 
 body:not(.es) [data-l="es"]{display:none!important}
@@ -104,7 +107,7 @@ body.es [data-l="en"]{display:none!important}
 <div class="full"><label><span data-l="en">Account Type *</span><span data-l="es" lang="es">Tipo de cuenta *</span></label><p class="hint"><span data-l="en">Checking or savings account.</span><span data-l="es" lang="es">Cuenta corriente o de ahorros.</span></p>
 <div class="opts" id="acctType"><label><input type="radio" name="acctType" value="Checking account"> <span data-l="en">Checking account</span><span data-l="es" lang="es">Cuenta corriente</span></label><label><input type="radio" name="acctType" value="Savings Account"> <span data-l="en">Savings Account</span><span data-l="es" lang="es">Cuenta de ahorros</span></label></div><div class="msg" id="m_acctType"></div></div>
 <div><label for="acct"><span data-l="en">Account Number *</span><span data-l="es" lang="es">Número de cuenta *</span></label><p class="hint">&#128073; <span data-l="en">Your bank account number, NOT your debit card number (4&ndash;17 digits).</span><span data-l="es" lang="es">Tu número de cuenta bancaria, NO el de tu tarjeta de débito (4 a 17 dígitos).</span></p><input type="text" id="acct" inputmode="numeric" autocomplete="off"><div class="msg" id="m_acct"></div></div>
-<div><label for="rout"><span data-l="en">Routing Number *</span><span data-l="es" lang="es">Número de ruta (routing) *</span></label><p class="hint">&#128073; <span data-l="en">9-digit number, NOT your card number.</span><span data-l="es" lang="es">Número de 9 dígitos, NO el de tu tarjeta.</span></p><input type="text" id="rout" inputmode="numeric" maxlength="12" autocomplete="off"><div class="msg" id="m_rout"></div></div>
+<div><label for="rout"><span data-l="en">Routing Number *</span><span data-l="es" lang="es">Número de ruta (routing) *</span></label><p class="hint">&#128073; <span data-l="en">9-digit number, NOT your card number.</span><span data-l="es" lang="es">Número de 9 dígitos, NO el de tu tarjeta.</span></p><input type="text" id="rout" inputmode="numeric" maxlength="12" autocomplete="off"><div class="msg" id="m_rout"></div><div class="bank" id="bankinfo" hidden aria-live="polite"></div></div>
 </div>
 
 <h2><span data-l="en">Form W-9 (IRS)</span><span data-l="es" lang="es">Formulario W-9 (IRS)</span></h2>
@@ -162,7 +165,12 @@ body.es [data-l="en"]{display:none!important}
 
 <div class="done" id="done" hidden><div class="ok">&#9989;</div><h2 class="first" style="border:0"><span data-l="en">Submitted &ndash; thank you!</span><span data-l="es" lang="es">Enviado. ¡Gracias!</span></h2>
 <p><span data-l="en">We received your payment information and W-9. For your security, nothing is shown here.</span><span data-l="es" lang="es">Recibimos tu información de pago y tu W-9. Por tu seguridad, aquí no se muestra nada.</span></p>
-<p class="note" style="text-align:left"><b><span data-l="en">When will I be paid? (NET 7)</span><span data-l="es" lang="es">¿Cuándo me pagan? (NET 7)</span></b> <span data-l="en">You are paid for each Saturday&ndash;Friday work week. DEL Finance initiates payment the following Friday, and funds usually arrive Monday&ndash;Wednesday of the week after, by direct deposit. Questions about payment or fines:</span><span data-l="es" lang="es">Te pagamos por cada semana de trabajo de sábado a viernes. Finanzas de DEL inicia el pago el viernes siguiente, y el dinero suele llegar de lunes a miércoles de la semana posterior, por depósito directo. Preguntas sobre pagos o multas:</span> <a href="mailto:spxsupportteam@gmail.com">spxsupportteam@gmail.com</a>.</p></div>
+<div class="contact">
+<div class="box">&#128231; <span data-l="en">For any payment questions, email</span><span data-l="es" lang="es">Si tienes cualquier pregunta sobre pagos, escribe a</span> <a href="mailto:spxsupportteam@gmail.com"><b>spxsupportteam@gmail.com</b></a></div>
+<div class="box">&#128172; <span data-l="en">For everything else &ndash; operations, scheduling/route assignment, or app/system issues &ndash; contact us on WhatsApp.</span><span data-l="es" lang="es">Para todo lo demás (operaciones, horarios/asignación de rutas o problemas con la app o el sistema), contáctanos por WhatsApp.</span><br>
+<a class="wabtn" href="https://wa.me/15558754974?text=SpeedX-FAY%20driver%0AMy%20full%20name%20is%20%3A" target="_blank" rel="noopener"><span data-l="en">Message us on WhatsApp</span><span data-l="es" lang="es">Escríbenos por WhatsApp</span></a></div>
+</div>
+<p class="note" style="text-align:left"><b><span data-l="en">When will I be paid? (NET 7)</span><span data-l="es" lang="es">¿Cuándo me pagan? (NET 7)</span></b> <span data-l="en">You are paid for each Saturday&ndash;Friday work week. DEL Finance initiates payment the following Friday, and funds usually arrive Monday&ndash;Wednesday of the week after, by direct deposit.</span><span data-l="es" lang="es">Te pagamos por cada semana de trabajo de sábado a viernes. Finanzas de DEL inicia el pago el viernes siguiente, y el dinero suele llegar de lunes a miércoles de la semana posterior, por depósito directo.</span></p></div>
 </div>
 
 <script src="pdf-lib.min.js"></script>
